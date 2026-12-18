@@ -33,6 +33,16 @@ define('DB_USER', getenv('DB_USER') ?: 'root');
 // MySQL password. XAMPP's root user has an empty password by default.
 define('DB_PASS', getenv('DB_PASS') ?: '');
 
+// 1 = encrypt the database connection (needed by cloud databases such as TiDB Cloud).
+define('DB_SSL', getenv('DB_SSL') === '1');
+
+// Where logins are remembered: 'files' (normal PHP, fine for XAMPP/shared hosting)
+// or 'database' (needed on Vercel, where each request may run on a fresh server).
+define('SESSION_DRIVER', getenv('SESSION_DRIVER') ?: 'files');
+
+// 1 = the app runs behind a trusted proxy (Vercel) that tells us the visitor's real IP.
+define('TRUST_PROXY', getenv('TRUST_PROXY') === '1');
+
 // Name shown in the browser tab and the navbar.
 define('APP_NAME', 'Inventory & Expense Tracker');
 

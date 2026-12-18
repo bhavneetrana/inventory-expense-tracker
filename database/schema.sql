@@ -131,3 +131,15 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   KEY idx_attempts_email (email, attempted_at),
   KEY idx_attempts_ip (ip_address, attempted_at)
 ) ENGINE=InnoDB;
+
+
+-- ---------------------------------------------------------------------
+-- 7) sessions : logins kept in the database (only used when SESSION_DRIVER=database, e.g. on Vercel)
+-- ---------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS sessions (
+  id         VARCHAR(128) NOT NULL,                            -- the session id from the visitor's cookie
+  data       MEDIUMTEXT   NOT NULL,                            -- PHP's serialized $_SESSION array
+  updated_at INT UNSIGNED NOT NULL,                            -- last activity (Unix time), used to expire old sessions
+  PRIMARY KEY (id),
+  KEY idx_sessions_updated (updated_at)
+) ENGINE=InnoDB;

@@ -30,10 +30,75 @@ function start_session(): void
         'path'     => '/',        // valid for the whole site
         'httponly' => true,       // JavaScript cannot read it (protects against XSS cookie theft)
         'samesite' => 'Lax',      // not sent on POSTs from other websites (extra CSRF protection)
-        'secure'   => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off', // HTTPS-only when the site uses HTTPS
+        'secure'   => is_https(),   // HTTPS-only cookie when the site uses HTTPS
     ]);
 
+    // On Vercel, keep sessions in the database (see DbSessionHandler below).
+    if (SESSION_DRIVER === 'database') {
+        session_set_save_handler(new DbSessionHandler(), true);
+    }
+
     session_start();
+}
+
+/**
+ * True when the visitor is on HTTPS (directly, or through a trusted proxy like Vercel).
+ */
+function is_https(): bool
+{
+    if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
+        return true;
+    }
+    return TRUST_PROXY && ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+}
+
+/**
+ * Stores PHP sessions in the "sessions" table instead of files.
+ * Needed on serverless hosting (Vercel): each request can run on a different
+ * short-lived server, so a session file saved by one would be missing on the next.
+ * PHP calls these methods itself; we never call them directly.
+ */
+class DbSessionHandler implements SessionHandlerInterface
+{
+    public function open(string $path, string $name): bool
+    {
+        return true; // nothing to open: db() connects when needed
+    }
+
+    public function close(): bool
+    {
+        return true;
+    }
+
+    // Load the saved session data for this session id ('' if none yet).
+    public function read(string $id): string|false
+    {
+        $stmt = db()->prepare('SELECT data FROM sessions WHERE id = ?');
+        $stmt->execute([$id]);
+        return (string) ($stmt->fetchColumn() ?: '');
+    }
+
+    // Save the session: insert a new row, or update it if the id already exists.
+    public function write(string $id, string $data): bool
+    {
+        $stmt = db()->prepare('INSERT INTO sessions (id, data, updated_at) VALUES (?, ?, ?)
+                               ON DUPLICATE KEY UPDATE data = VALUES(data), updated_at = VALUES(updated_at)');
+        return $stmt->execute([$id, $data, time()]);
+    }
+
+    // Logout / new session id: delete the old row.
+    public function destroy(string $id): bool
+    {
+        return db()->prepare('DELETE FROM sessions WHERE id = ?')->execute([$id]);
+    }
+
+    // Garbage collection: remove sessions idle longer than $maxLifetime seconds.
+    public function gc(int $maxLifetime): int|false
+    {
+        $stmt = db()->prepare('DELETE FROM sessions WHERE updated_at < ?');
+        $stmt->execute([time() - $maxLifetime]);
+        return $stmt->rowCount();
+    }
 }
 
 /**
@@ -137,6 +202,11 @@ const LOGIN_WINDOW_MINUTES = 15; // ...within this many minutes
  */
 function client_ip(): string
 {
+    // Behind Vercel, REMOTE_ADDR is the proxy; Vercel puts the real visitor IP in
+    // x-real-ip and overwrites any value a visitor tries to fake.
+    if (TRUST_PROXY && !empty($_SERVER['HTTP_X_REAL_IP'])) {
+        return substr((string) $_SERVER['HTTP_X_REAL_IP'], 0, 45);
+    }
     return substr((string) ($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0'), 0, 45);
 }
 
