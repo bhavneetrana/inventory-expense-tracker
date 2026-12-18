@@ -8,6 +8,14 @@
  *
  * Each value first looks for an environment variable (getenv) and
  * falls back to the XAMPP/WAMP default after "?:".
+ *
+ * PUTTING IT ONLINE (InfinityFree or similar)?
+ * Replace the defaults after "?:" with the details from your hosting panel, e.g.
+ *     define('DB_HOST', getenv('DB_HOST') ?: 'sql123.infinityfree.com');
+ *     define('DB_NAME', getenv('DB_NAME') ?: 'if0_12345678_tracker');
+ *     define('DB_USER', getenv('DB_USER') ?: 'if0_12345678');
+ *     define('DB_PASS', getenv('DB_PASS') ?: 'your-hosting-password');
+ * Do this only in the copy on the server. Never commit a real password to GitHub.
  */
 
 // Host where MySQL runs. 127.0.0.1 = this same computer (XAMPP default).

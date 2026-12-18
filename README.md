@@ -50,6 +50,17 @@ Now open **http://localhost:8000** in your browser. Keep the Terminal window ope
 - *"Database connection failed"*: MySQL isn't running. Start it again.
 - *Your MySQL has a password*: open `config/config.php` and type it into `DB_PASS`.
 
+## Put it online (free, with InfinityFree)
+
+1. Sign up at [infinityfree.com](https://www.infinityfree.com) and create a hosting account with a free address.
+2. In the control panel, open **MySQL Databases** and create a database. Note the **host**, **database name**, **username** and **password** it shows you.
+3. Open **phpMyAdmin**, click your database, then **Import** `database/hosting_import.sql`.
+4. Open the **File Manager**, go into the `htdocs` folder, delete the default file there, and upload everything from this project.
+5. In the File Manager, edit `config/config.php` and fill in the four database details from step 2.
+6. Visit your free address. Done!
+
+Keep your real database password out of GitHub: only type it into the copy on the server.
+
 ## How it's kept safe
 
 - Passwords are scrambled before they're saved, so not even the database knows them.
