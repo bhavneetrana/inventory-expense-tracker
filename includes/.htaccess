@@ -1,0 +1,3 @@
+# Block direct browser access to this folder.
+# PHP pages can still include these files; visitors just can't open them by URL.
+Require all denied

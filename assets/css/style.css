@@ -1,0 +1,114 @@
+/* =====================================================================
+ * assets/css/style.css
+ * ---------------------------------------------------------------------
+ * Design idea: a shop's stock ledger. Ink-blue on clean paper, thin
+ * ruled lines instead of heavy boxes, and numbers that line up like an
+ * account book. Green always means stock IN, red always means money or
+ * stock OUT. Bootstrap does the layout; this file sets the identity.
+ * ===================================================================== */
+
+/* ---------- Design tokens (change the look from one place) ---------- */
+:root {
+    --ink:        #1c2b3a;   /* main text and navbar */
+    --ink-soft:   #55657a;   /* secondary text */
+    --paper:      #f6f7f9;   /* page background */
+    --sheet:      #ffffff;   /* cards / tables */
+    --rule:       #dde2e8;   /* ledger lines */
+    --in:         #1f7a4d;   /* stock in */
+    --out:        #b3261e;   /* spend / stock out */
+    --accent:     #257de0;   /* links, primary buttons, charts */
+
+    /* Bootstrap reads these variables, so its components follow our palette */
+    --bs-body-font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --bs-body-color: var(--ink);
+    --bs-body-bg: var(--paper);
+    --bs-border-color: var(--rule);
+    --bs-link-color-rgb: 37, 125, 224;
+    --bs-primary: var(--accent);
+    --bs-primary-rgb: 37, 125, 224;
+}
+
+body { font-size: 0.95rem; line-height: 1.5; }
+
+/* Every number in the app uses equal-width digits so columns line up */
+.num, .stat-value, .table td, .badge { font-variant-numeric: tabular-nums; }
+
+h1, .h3 { font-weight: 600; letter-spacing: -0.01em; }
+
+/* ---------- Navbar: solid ink, active link underlined like a ruled tab ---------- */
+.navbar.bg-dark { background: var(--ink) !important; }
+.navbar .nav-link { border-bottom: 2px solid transparent; }
+.navbar .nav-link.active { border-bottom-color: #fff; }
+
+/* ---------- Buttons follow the palette ---------- */
+.btn-primary { --bs-btn-bg: var(--accent); --bs-btn-border-color: var(--accent);
+               --bs-btn-hover-bg: #1b64be; --bs-btn-hover-border-color: #1b64be; }
+
+/* Visible keyboard focus everywhere (accessibility) */
+:focus-visible { outline: 3px solid rgba(37, 125, 224, .45); outline-offset: 2px; }
+
+/* ---------- Cards: a thin rule, no floating shadows ---------- */
+.card { --bs-card-bg: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; box-shadow: none; }
+.list-group { --bs-list-group-bg: var(--sheet); }
+
+/* SKU codes: quiet ink instead of Bootstrap's pink */
+code { color: var(--ink-soft); font-size: .82em; }
+.card-header { border-bottom: 1px solid var(--rule); }
+
+/* ---------- Tables read like ledger pages ---------- */
+.table { --bs-table-bg: var(--sheet); margin-bottom: 0; }
+.table thead th { font-weight: 500; color: var(--ink-soft); font-size: .85rem; }
+.table td.num, .table th.num { text-align: right; white-space: nowrap; }
+
+/* ---------- The ledger strip: the dashboard's headline numbers ----------
+ * One continuous sheet divided by vertical rules, instead of four
+ * separate floating cards. This is the app's signature element. */
+.ledger-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+    border-top: 4px solid var(--ink);        /* thick top rule, like a ledger's header line */
+    border-radius: 6px;
+}
+.ledger-strip > * { padding: 1.1rem 1.25rem; border-left: 1px solid var(--rule); color: inherit; text-decoration: none; }
+.ledger-strip > *:first-child { border-left: 0; }
+.ledger-strip a:hover { background: var(--paper); }
+@media (max-width: 991px) {              /* 2 x 2 on tablets */
+    .ledger-strip { grid-template-columns: repeat(2, 1fr); }
+    .ledger-strip > *:nth-child(3) { border-left: 0; }
+    .ledger-strip > *:nth-child(n+3) { border-top: 1px solid var(--rule); }
+}
+@media (max-width: 575px) {              /* stacked on phones */
+    .ledger-strip { grid-template-columns: 1fr; }
+    .ledger-strip > * { border-left: 0; }
+    .ledger-strip > *:nth-child(n+2) { border-top: 1px solid var(--rule); }
+}
+
+/* Labels are sentence case (no shouting all-caps), values are big */
+.stat-label { font-size: .85rem; color: var(--ink-soft); }
+.stat-value { font-size: 1.7rem; font-weight: 600; line-height: 1.2; margin: .15rem 0; }
+.stat-note  { font-size: .82rem; color: var(--ink-soft); }
+
+/* Colour meaning, used consistently on every page */
+.text-in  { color: var(--in) !important; }
+.text-out { color: var(--out) !important; }
+
+/* ---------- Login / register ---------- */
+.auth-card { max-width: 420px; margin: 0 auto; }
+.auth-brand { font-size: 1.35rem; font-weight: 600; }
+
+/* ---------- Charts ---------- */
+.chart-box { position: relative; height: 280px; }
+.progress.thin { height: 6px; }
+
+/* ---------- Printing reports: hide navigation, keep the tables ---------- */
+@media print {
+    .navbar, footer { display: none !important; }
+    body { background: #fff; }
+}
+
+/* Respect people who turn animations off in their OS */
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+}

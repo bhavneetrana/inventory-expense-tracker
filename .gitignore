@@ -1,0 +1,9 @@
+# Editor / OS clutter
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+
+# Logs
+*.log
