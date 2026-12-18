@@ -1,39 +1,43 @@
-# Inventory & Expense Tracker (PHP + MySQL)
+# Inventory & Expense Tracker
 
-A web app for a small shop to track **stock** (products, stock in/out) and **spending** (expenses), with **login**, full **CRUD**, a **dashboard** with charts and a **reports** page with CSV export.
+A simple web app to keep track of what's on your shelves and where your money goes.
 
-Built with plain PHP 8 and MySQL/MariaDB, with no framework, so every line can be read and learned from. Every file has comments explaining what each line or block does.
+I built this to practise PHP and MySQL properly: logging in, adding, editing and deleting records, and turning raw data into a dashboard. It's made for a small shop, but it works for anyone who wants to track stock and spending in one place.
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
----
+## What it does
 
-## Features
+- **Sign up and log in.** Each person has their own account and only sees their own data.
+- **Keep a list of products.** Add, edit, search and delete items, and see at a glance which ones are running low.
+- **Record stock coming in and going out.** Every change is saved with a note and time, and you can't sell more than you have.
+- **Log your expenses.** Rent, bills, salaries and anything else, filtered by date, category or how you paid.
+- **See the big picture.** The dashboard shows your stock value, this month's spending and charts for the last six months.
+- **Get reports.** Pick any date range to see where money went, what sold most and how much your stock is worth. Download it all as a CSV for Excel.
 
-| Area | What you can do |
-|---|---|
-| **Accounts** | Register, log in, log out, change name and password |
-| **Products** | Add, view, search, filter (category / low stock / out of stock), edit, delete |
-| **Stock In/Out** | Record units received or sold; full history; can't sell more than you have |
-| **Expenses** | Add, view, filter (date range, category, payment method, search), edit, delete |
-| **Categories** | Separate product and expense categories, with add, edit and delete |
-| **Dashboard** | Stock value, low-stock count, this month's spend vs last month, 6-month chart, spend by category |
-| **Reports** | Any date range: spend by category/month/payment method, stock flow chart, top-selling products, inventory value and potential profit |
-| **Export** | Download expenses or inventory as CSV (opens in Excel / Google Sheets) |
+## Kept safe
 
-## Security built in
+Passwords are encrypted, every form is protected against fake submissions, and the database is queried safely so nobody can break in through a search box. After 5 wrong passwords, the account locks for 15 minutes.
 
-- **Passwords** stored with `password_hash()` (bcrypt), checked with `password_verify()`
-- **SQL injection** blocked: every query uses PDO prepared statements (`?` placeholders)
-- **XSS** blocked: all output goes through `e()` (`htmlspecialchars`)
-- **CSRF** tokens on every form; deletes and logout are POST-only
-- **Authorization**: every query includes `user_id = ?`, so users only ever see their own data
-- **Brute-force protection**: 5 wrong passwords in 15 minutes locks that email temporarily
-- **Sessions**: HttpOnly + SameSite cookies, new session ID on login
-- **Transactions + row locks** on stock changes, so stock can never go negative
-- **Security headers** (no iframes, no MIME sniffing) and `.htaccess` blocking the `includes/`, `config/` and `database/` folders
+*(For the technical details: bcrypt hashing, PDO prepared statements, CSRF tokens, output escaping, per-user queries and database transactions. Every file has comments explaining it line by line.)*
 
 ---
+
+## Run it on a Mac (quickest way)
+
+You need [Homebrew](https://brew.sh). Then, in Terminal:
+
+```bash
+brew install php mysql
+brew services start mysql
+git clone https://github.com/bhavneetrana/inventory-expense-tracker.git
+cd inventory-expense-tracker
+mysql -u root < database/schema.sql
+mysql -u root < database/sample_data.sql
+php -S localhost:8000
+```
+
+Open **http://localhost:8000** and log in with **demo@example.com** / **demo1234**.
 
 ## Setup on Windows with XAMPP (step by step)
 
@@ -52,7 +56,7 @@ Built with plain PHP 8 and MySQL/MariaDB, with no framework, so every line can b
 
 > **MySQL password not empty?** Open `config/config.php` and set `DB_PASS` (and `DB_USER` if needed).
 
-### Setup on Linux / macOS (without XAMPP)
+### Setup on Linux
 
 ```bash
 mysql -u root -p < database/schema.sql          # create database + tables
