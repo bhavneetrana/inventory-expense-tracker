@@ -2,30 +2,29 @@
 
 A simple web app to keep track of what's on your shelves and where your money goes.
 
-I built this to practise PHP and MySQL properly: logging in, adding, editing and deleting records, and turning raw data into a dashboard. It's made for a small shop, but it works for anyone who wants to track stock and spending in one place.
+I built this to practise PHP and MySQL properly: logging in, adding, editing and deleting records, and turning raw data into a dashboard. It's made with a small shop in mind, but anyone who wants to track stock and spending in one place can use it.
 
 ![Dashboard](docs/screenshots/dashboard.png)
 
 ## What it does
 
-- **Sign up and log in.** Each person has their own account and only sees their own data.
-- **Keep a list of products.** Add, edit, search and delete items, and see at a glance which ones are running low.
+- **Sign up and log in.** Everyone gets their own account and only sees their own data.
+- **Keep a list of products.** Add, edit, search and delete items, and spot the ones running low.
 - **Record stock coming in and going out.** Every change is saved with a note and time, and you can't sell more than you have.
-- **Log your expenses.** Rent, bills, salaries and anything else, filtered by date, category or how you paid.
-- **See the big picture.** The dashboard shows your stock value, this month's spending and charts for the last six months.
-- **Get reports.** Pick any date range to see where money went, what sold most and how much your stock is worth. Download it all as a CSV for Excel.
+- **Log your expenses.** Rent, bills, salaries, anything. Filter them by date, category or how you paid.
+- **See the big picture.** The dashboard shows what your stock is worth, what you've spent this month and charts for the last six months.
+- **Get reports.** Pick any dates to see where the money went, what sold most and what your stock is worth. Download it as a file for Excel.
 
-## Kept safe
+## Try it in 5 minutes
 
-Passwords are encrypted, every form is protected against fake submissions, and the database is queried safely so nobody can break in through a search box. After 5 wrong passwords, the account locks for 15 minutes.
+There's a demo account with six months of sample data already filled in:
 
-*(For the technical details: bcrypt hashing, PDO prepared statements, CSRF tokens, output escaping, per-user queries and database transactions. Every file has comments explaining it line by line.)*
+- **Email:** demo@example.com
+- **Password:** demo1234
 
----
+### On a Mac
 
-## Run it on a Mac (quickest way)
-
-You need [Homebrew](https://brew.sh). Then, in Terminal:
+Install [Homebrew](https://brew.sh) if you don't have it, then paste these into Terminal one by one:
 
 ```bash
 brew install php mysql
@@ -37,117 +36,72 @@ mysql -u root < database/sample_data.sql
 php -S localhost:8000
 ```
 
-Open **http://localhost:8000** and log in with **demo@example.com** / **demo1234**.
+Now open **http://localhost:8000** in your browser. Keep the Terminal window open while you use it.
 
-## Setup on Windows with XAMPP (step by step)
+### On Windows
 
-1. **Install XAMPP** from https://www.apachefriends.org (includes PHP 8 + MySQL/MariaDB).
-2. Open the **XAMPP Control Panel** and click **Start** next to **Apache** and **MySQL**.
-3. **Copy this project folder** into `C:\xampp\htdocs\`, so you have
-   `C:\xampp\htdocs\inventory-expense-tracker\index.php`.
-   (Or clone it there: `git clone https://github.com/bhavneetrana/inventory-expense-tracker.git`)
-4. Open **http://localhost/phpmyadmin** in your browser.
-5. Click the **Import** tab, then **Choose file** → select `database/schema.sql`, then **Go**.
-   This creates the `inventory_tracker` database and its 6 tables.
-6. *(Optional, recommended)* Import `database/sample_data.sql` the same way.
-   It adds a demo account with 6 months of data so the charts have something to show.
-7. Open **http://localhost/inventory-expense-tracker/**
-8. Log in with the demo account (**demo@example.com** / **demo1234**) or click **Create an account**.
+1. Install [XAMPP](https://www.apachefriends.org) and open the XAMPP Control Panel.
+2. Click **Start** next to **Apache** and **MySQL**.
+3. Put this project folder inside `C:\xampp\htdocs\`.
+4. Go to **http://localhost/phpmyadmin**, click **Import**, and import `database/schema.sql`. Then do the same with `database/sample_data.sql`.
+5. Open **http://localhost/inventory-expense-tracker/**
 
-> **MySQL password not empty?** Open `config/config.php` and set `DB_PASS` (and `DB_USER` if needed).
+**Something not working?**
+- *"Database connection failed"*: MySQL isn't running. Start it again.
+- *Your MySQL has a password*: open `config/config.php` and type it into `DB_PASS`.
 
-### Setup on Linux
+## How it's kept safe
 
-```bash
-mysql -u root -p < database/schema.sql          # create database + tables
-mysql -u root -p < database/sample_data.sql     # optional demo data
-DB_PASS=yourpassword php -S localhost:8000      # PHP's built-in web server
-```
-Then open http://localhost:8000
+- Passwords are scrambled before they're saved, so not even the database knows them.
+- Every form has a hidden code that stops other websites from sending fake requests.
+- Searches and forms can't be used to break into the database.
+- After 5 wrong passwords, the login locks for 15 minutes.
+- Stock updates happen all at once or not at all, so the numbers never get out of sync.
 
----
+## A quick look around
 
-## Project structure
-
-```
-inventory-expense-tracker/
-├── index.php              Entry point: sends you to the dashboard or the login page
-├── register.php           Sign-up form
-├── login.php              Login form (with brute-force lockout)
-├── logout.php             Ends the session (POST only)
-├── profile.php            Change name / password
-├── dashboard.php          Headline numbers, charts, recent activity
-├── products.php           Product list: search, filters, pagination      (CRUD: Read)
-├── product_form.php       Add / edit a product                           (CRUD: Create + Update)
-├── product_delete.php     Delete a product                               (CRUD: Delete)
-├── stock.php              Record stock in/out + movement history
-├── expenses.php           Expense list with filters                      (Read)
-├── expense_form.php       Add / edit an expense                          (Create + Update)
-├── expense_delete.php     Delete an expense                              (Delete)
-├── categories.php         Category list                                  (Read)
-├── category_form.php      Add / edit a category                          (Create + Update)
-├── category_delete.php    Delete a category                              (Delete)
-├── reports.php            Date-range reports and stock flow chart
-├── export.php             CSV downloads
-├── config/
-│   └── config.php         Database login, currency, page size, timezone
-├── includes/
-│   ├── bootstrap.php      Loaded first by every page: config, helpers, session, security headers
-│   ├── db.php             db(): the shared PDO database connection
-│   ├── auth.php           Sessions, login/logout, require_login(), login throttling
-│   ├── functions.php      e(), redirect(), flash messages, CSRF, validation, pagination
-│   ├── header.php         HTML <head>, navbar, flash messages
-│   └── footer.php         Scripts and closing tags
-├── assets/
-│   ├── css/style.css      The design layer (colours, ledger strip, tables)
-│   └── js/                app.js (delete confirmations), dashboard.js + reports.js (charts)
-├── database/
-│   ├── schema.sql         All tables, keys and foreign keys (commented line by line)
-│   └── sample_data.sql    Optional demo account + data
-└── docs/screenshots/      Images used in this README
-```
-
-## Database design
-
-```
-users ─┬─< categories  (type = 'product' | 'expense')
-       ├─< products ───< stock_movements   (in / out, with note and time)
-       ├─< expenses
-       └   login_attempts (failed logins, for lockout)
-
-products.category_id  → categories.id   (ON DELETE SET NULL)
-expenses.category_id  → categories.id   (ON DELETE SET NULL)
-stock_movements.product_id → products.id (ON DELETE CASCADE)
-```
-
-- Money uses `DECIMAL(12,2)`, never `FLOAT`, so ₹0.10 + ₹0.20 is exactly ₹0.30.
-- A product's `quantity` changes **only** through `stock.php`, which writes a `stock_movements` row in the same transaction. That gives you a full audit trail of every unit.
-
-## How a request flows (example: adding an expense)
-
-1. Browser opens `expense_form.php` → `bootstrap.php` loads settings and starts the session.
-2. `require_login()` checks `$_SESSION['user_id']`; guests are sent to `login.php`.
-3. The page prints a form containing a hidden **CSRF token**.
-4. On submit (POST), `verify_csrf()` checks the token, then each field is validated.
-5. If valid, a **prepared INSERT** saves it with the logged-in `user_id`.
-6. `flash()` stores "Expense added." and `redirect()` goes to `expenses.php`, which shows the message once.
-
-## Design notes
-
-The interface is styled like a shop's stock ledger: ink-blue on white paper, thin ruled lines instead of heavy boxes, and equal-width digits (IBM Plex Sans) so amounts line up in columns. **Green always means stock in; red always means money or stock going out.** Charts use one colour per measure, a colour-blind-safe blue/orange pair when two series are compared, rounded bar tops, hover tooltips, and a "Show as table" option. The layout works on phones.
-
-| Reports | Products | Mobile |
+| Reports | Products | On a phone |
 |---|---|---|
 | ![Reports](docs/screenshots/reports.png) | ![Products](docs/screenshots/products.png) | ![Mobile](docs/screenshots/mobile.png) |
 
-## Ideas to extend it
+The design is inspired by an old-fashioned shop ledger: clean lines and numbers that line up neatly. Green always means stock coming in, and red always means money or stock going out.
 
-- Roles (admin / staff) sharing one shop's data
-- Suppliers table, purchase orders, and linking stock-in to an expense
-- Sales/invoices with GST
-- Monthly budget per expense category with alerts
-- Password reset by email
+## What's inside
 
-## Tech
+```
+├── login.php, register.php     Signing up and logging in
+├── dashboard.php               The home screen with numbers and charts
+├── products.php                Your product list (+ product_form, product_delete)
+├── stock.php                   Stock in and out, with history
+├── expenses.php                Your expenses (+ expense_form, expense_delete)
+├── categories.php              Labels for products and expenses
+├── reports.php, export.php     Reports and CSV downloads
+├── includes/                   Shared code: database, login checks, helpers, page layout
+├── config/config.php           Database settings (the only file you may need to edit)
+├── assets/                     Styles and chart scripts
+└── database/                   The tables, plus the demo data
+```
 
-PHP 8.0+ (PDO), MySQL 5.7+ / MariaDB 10.3+, Bootstrap 5.3, Bootstrap Icons, Chart.js 4 (all loaded from a CDN).
+Every file is commented line by line, so you can open any of them and follow along.
+
+## How the data fits together
+
+- A **user** has their own **categories**, **products** and **expenses**.
+- Every time stock changes, a row is added to **stock movements**, so you can always see the full history.
+- Delete a category and its items stay, just without a label. Delete a product and its history goes with it.
+
+## Ideas for later
+
+- Staff accounts that share one shop
+- Suppliers and purchase orders
+- Sales invoices with GST
+- Monthly budgets with alerts
+- "Forgot password" by email
+
+## Built with
+
+PHP 8, MySQL, Bootstrap 5 and Chart.js. No framework, just plain PHP, so it's easy to learn from.
+
+---
+
+Made by **Bhavneet Rana** as a learning project.
